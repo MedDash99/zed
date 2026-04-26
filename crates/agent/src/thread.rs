@@ -15,6 +15,7 @@ use feature_flags::{
 use agent_client_protocol::schema as acp;
 use agent_settings::{
     AgentProfileId, AgentSettings, SUMMARIZE_THREAD_DETAILED_PROMPT, SUMMARIZE_THREAD_PROMPT,
+    builtin_profiles,
 };
 use anyhow::{Context as _, Result, anyhow};
 use chrono::{DateTime, Utc};
@@ -2988,10 +2989,17 @@ impl Thread {
             self.messages.len()
         );
 
+        let profile_instructions = if self.profile_id.as_str() == builtin_profiles::TEACHER {
+            Some(crate::templates::TEACHER_PROMPT)
+        } else {
+            None
+        };
+
         let system_prompt = SystemPromptTemplate {
             project: self.project_context.read(cx),
             available_tools,
             model_name: self.model.as_ref().map(|m| m.name().0.to_string()),
+            profile_instructions,
         }
         .render(&self.templates)
         .context("failed to build system prompt")

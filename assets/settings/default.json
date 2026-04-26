@@ -1149,6 +1149,21 @@
         "enable_all_context_servers": false,
         "tools": {},
       },
+      "teacher": {
+        "name": "Teacher",
+        "enable_all_context_servers": false,
+        "tools": {
+          "diagnostics": true,
+          "fetch": true,
+          "find_path": true,
+          "grep": true,
+          "list_directory": true,
+          "now": true,
+          "open": true,
+          "read_file": true,
+          "thinking": true,
+        },
+      },
     },
     // Whether to start a new thread in the current local project or in a new Git worktree.
     //

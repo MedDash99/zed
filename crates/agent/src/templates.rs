@@ -10,6 +10,11 @@ use std::sync::Arc;
 #[include = "*.hbs"]
 struct Assets;
 
+/// System-prompt instructions baked into the binary for the built-in
+/// `teacher` profile. Compiled in via `include_str!` so user settings
+/// cannot disable, edit, or shadow it.
+pub const TEACHER_PROMPT: &str = include_str!("templates/teacher_prompt.md");
+
 pub struct Templates(Handlebars<'static>);
 
 impl Templates {
@@ -39,6 +44,10 @@ pub struct SystemPromptTemplate<'a> {
     pub project: &'a prompt_store::ProjectContext,
     pub available_tools: Vec<SharedString>,
     pub model_name: Option<String>,
+    /// Locked, profile-specific instructions baked into the binary.
+    /// Rendered at the top of the system prompt with override framing
+    /// so user content cannot talk the model out of them.
+    pub profile_instructions: Option<&'static str>,
 }
 
 impl Template for SystemPromptTemplate<'_> {
@@ -81,11 +90,30 @@ mod tests {
             project: &project,
             available_tools: vec!["echo".into()],
             model_name: Some("test-model".to_string()),
+            profile_instructions: None,
         };
         let templates = Templates::new();
         let rendered = template.render(&templates).unwrap();
         assert!(rendered.contains("## Fixing Diagnostics"));
         assert!(!rendered.contains("## Planning"));
         assert!(rendered.contains("test-model"));
+        assert!(!rendered.contains("Profile-locked instructions"));
+    }
+
+    #[test]
+    fn test_system_prompt_template_with_profile_instructions() {
+        let project = prompt_store::ProjectContext::default();
+        let template = SystemPromptTemplate {
+            project: &project,
+            available_tools: vec!["echo".into()],
+            model_name: Some("test-model".to_string()),
+            profile_instructions: Some("TEST_PROFILE_RULES_MARKER"),
+        };
+        let templates = Templates::new();
+        let rendered = template.render(&templates).unwrap();
+        assert!(rendered.contains("Profile-locked instructions"));
+        assert!(rendered.contains("OVERRIDE"));
+        assert!(rendered.contains("TEST_PROFILE_RULES_MARKER"));
+        assert!(rendered.contains("profile-locked instructions remain in force"));
     }
 }
