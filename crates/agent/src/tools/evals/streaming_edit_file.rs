@@ -410,6 +410,7 @@ impl StreamingEditToolTest {
                 project: &project_context,
                 available_tools: tool_names,
                 model_name: None,
+                profile_instructions: None,
             };
             let templates = Templates::new();
             template.render(&templates)?

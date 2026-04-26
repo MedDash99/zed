@@ -340,6 +340,9 @@ impl ProfilePickerDelegate {
             builtin_profiles::WRITE => Some("Get help to write anything."),
             builtin_profiles::ASK => Some("Chat about your codebase."),
             builtin_profiles::MINIMAL => Some("Chat about anything with no tools."),
+            builtin_profiles::TEACHER => {
+                Some("Learn by doing — hints only, no code written for you.")
+            }
             _ => None,
         }
     }
